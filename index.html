@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lostgamer – Lite Quiz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #000 100%);
+      color: #e5e7eb;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 20px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(16px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .title-block p {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      max-width: 420px;
+    }
+
+    .stats {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .stats strong {
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .stats {
+        text-align: left;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #020617, #020617 40%, #020617 100%);
+      border-radius: 14px;
+      padding: 12px 12px 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+    }
+
+    .panel-subtitle {
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .badge {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(56,189,248,0.8);
+      color: #bfdbfe;
+      background: rgba(15, 23, 42, 0.95);
+      white-space: nowrap;
+    }
+
+    /* Bilde / "drop" */
+    .image-wrapper {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-image {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.1);
+    }
+
+    .image-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 0, transparent 55%, rgba(15,23,42,0.85) 100%);
+      pointer-events: none;
+    }
+
+    .round-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .map-label {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+    }
+
+    /* Quiz-side */
+    .quiz-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .question {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #020617;
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s, filter 0.15s;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+
+    button span.icon {
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.35),
+                  0 12px 25px rgba(22, 163, 74, 0.4);
+    }
+
+    button.secondary {
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+      filter: brightness(1.05);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 0 0 rgba(0,0,0,0.2);
+      filter: brightness(0.96);
+    }
+
+    .option-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: #020617;
+      font-size: 0.8rem;
+      justify-content: flex-start;
+      padding-inline: 10px;
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      border-color: #bbf7d0;
+      color: #022c22;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.7),
+                  0 6px 14px rgba(22, 163, 74, 0.55);
+    }
+
+    .option-btn.wrong {
+      background: #7f1d1d;
+      border-color: #fecaca;
+      color: #fee2e2;
+    }
+
+    .feedback {
+      font-size: 0.82rem;
+      min-height: 20px;
+    }
+
+    .feedback.good {
+      color: #4ade80;
+    }
+
+    .feedback.bad {
+      color: #fb7185;
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid rgba(55,65,81,0.9);
+      overflow: hidden;
+    }
+
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #0ea5e9);
+      transition: width 0.25s ease;
+    }
+
+    /* Høyre panel – tutorial / info */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: #020617;
+      color: #9ca3af;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #022c22;
+      font-weight: 600;
+      border-color: transparent;
+    }
+
+    .section {
+      display: none;
+      font-size: 0.8rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section h3 {
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: #9ca3af;
+    }
+
+    .section ul {
+      list-style: none;
+      margin-top: 5px;
+    }
+
+    .section li {
+      margin-bottom: 4px;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .bullet {
+      width: 7px;
+      height: 7px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.7);
+      flex-shrink: 0;
+    }
+
+    .tip {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 5px;
+    }
+
+    footer {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>Lostgamer Lite</h1>
+        <p>Blir “droppet” inn i en spillverden, gjett hvilket kart du ser, og jag høyeste poengsum – inspirert av geografiske spill‑quizer.</p>
+      </div>
+      <div class="stats">
+        <div>Runde: <strong><span id="round">1</span>/5</strong></div>
+        <div>Poeng: <strong><span id="score">0</span></strong></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Venstre: bilde + quiz -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Hvor er du?</div>
+            <div class="panel-subtitle">Se på bildet, bruk små detaljer og gjet hvor på kartet du er.</div>
+          </div>
+          <span class="badge">Singleplayer · Map‑quiz</span>
+        </div>
+
+        <div class="image-wrapper">
+          <!-- Her kunne du bytte til faktiske spill‑screenshots -->
+          <img id="gameImage" class="game-image" src="" alt="Kart-bilde" />
+          <div class="image-overlay"></div>
+          <div class="round-label">Runde <span id="roundLabel">1</span></div>
+          <div class="map-label">Verden: <span id="worldLabel">–</span></div>
+        </div>
+
+        <div class="quiz-body">
+          <p class="question" id="questionText">Hvilket kart er dette?</p>
+
+          <div class="options" id="optionsContainer">
+            <!-- Alternativer fylles inn med JS -->
+          </div>
+
+          <p class="feedback" id="feedback"></p>
+
+          <div class="next-row">
+            <div class="progress-bar">
+              <div class="progress-inner" id="progressBar"></div>
+            </div>
+            <button id="nextBtn" class="primary" disabled>
+              <span class="icon">➜</span> Neste runde
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Høyre: tutorial / info -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Hvordan spille</div>
+            <div class="panel-subtitle">Nybegynnervennlig forklaring på hvordan denne miniversjonen fungerer.</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="grunnleggende">Grunnleggende</button>
+          <button class="tab" data-tab="tips">Tips</button>
+          <button class="tab" data-tab="om">Om spillet</button>
+        </div>
+
+        <div id="section-grunnleggende" class="section active">
+          <h3>Kom i gang</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div>Se nøye på bildet til venstre. Tenk på landskap, bygninger, farger og stil.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>Klikk på det alternativet du tror stemmer. Du får umiddelbart se om du hadde rett.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>Trykk “Neste runde” for å fortsette. Totalscore vises øverst til høyre.</div>
+            </li>
+          </ul>
+          <p class="tip">I en full Lostgamer‑opplevelse blir du plassert direkte i spillverdenen og må bruke kart‑sansen for å gjette nøyaktig posisjon.[web:30][web:34][web:38]</p>
+        </div>
+
+        <div id="section-tips" class="section">
+          <h3>Bli bedre</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div>Øv på detaljer: fjelltyper, trær, himmelen, arkitektur og lyssetting skiller ofte spill og kart.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>Spill samme quiz flere ganger. Etter hvert husker du hvilke områder som hører til hvilket kart.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>Lag dine egne runder ved å bytte ut bilde‑URL‑ene og navn i koden.</div>
+            </li>
+          </ul>
+          <p class="tip">Den ekte tjenesten er ofte multiplayer og lar deg konkurrere mot venner på tid og nøyaktighet.[web:30][web:32][web:38]</p>
+        </div>
+
+        <div id="section-om" class="section">
+          <h3>Om denne appen</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div>Denne siden er en enkel HTML/CSS/JS‑quiz som etterligner følelsen av å gjette kart, ikke hele funksjonaliteten.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>Alle spørsmål er hardkodet i JavaScript. Du kan legge til flere for å gjøre spillet større.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>For en “ekte” replika trengs server, spill‑assets, kart‑motor og mer avansert logikk.</div>
+            </li>
+          </ul>
+          <p class="tip">For å lære mer om hvordan slike quiz‑apper bygges, kan du søke etter enkle “HTML/CSS/JS quiz app”‑prosjekter som demonstrerer spørsmål, svar og poengsystem.[web:31][web:33][web:35][web:37]</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>“Lostgamer Lite” er kun en inspirasjon – ikke en offisiell kopi.</span>
+      <span>Utvid selv: legg til flere maps, vanskelighetsgrader og multiplayer‑logikk.</span>
+    </footer>
+  </div>
+
+  <script>
+    // --- Data: "maps" (her bare dummy-bilder/tekster, bytt til ekte URL-er) ---
+    const questions = [
+      {
+        world: "Fantasy-ørken",
+        image: "https://images.pexels.com/photos/327482/pexels-photo-327482.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        correct: "Ørkenkart – ruinby",
+        options: [
+          "Snødekt fjellpass",
+          "Ørkenkart – ruinby",
+          "Skog med landsby",
+          "Futuristisk by"
+        ]
+      },
+      {
+        world: "Nordlige fjell",
+        image: "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        correct: "Snødekt fjellpass",
+        options: [
+          "Tropisk strand",
+          "Snødekt fjellpass",
+          "Ødelagt by",
+          "Ørken med sandstorm"
+        ]
+      },
+      {
+        world: "Mystisk skog",
+        image: "https://images.pexels.com/photos/142497/pexels-photo-142497.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        correct: "Skog med landsby",
+        options: [
+          "Skog med landsby",
+          "Underjordisk hule",
+          "Stor havneby",
+          "Romstasjon"
+        ]
+      },
+      {
+        world: "Neon-metropol",
+        image: "https://images.pexels.com/photos/3739653/pexels-photo-3739653.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        correct: "Futuristisk by",
+        options: [
+          "Futuristisk by",
+          "Liten landsby",
+          "Middelalderfestning",
+          "Gammel ørkenby"
+        ]
+      },
+      {
+        world: "Kystlinje",
+        image: "https://images.pexels.com/photos/210205/pexels-photo-210205.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        correct: "Tropisk strand",
+        options: [
+          "Tropisk strand",
+          "Snødekt landsby",
+          "Ørken med ruiner",
+          "By ved elv"
+        ]
+      }
+    ];
+
+    // --- State ---
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // --- Elementer ---
+    const imgEl = document.getElementById("gameImage");
+    const worldLabel = document.getElementById("worldLabel");
+    const roundEl = document.getElementById("round");
+    const roundLabel = document.getElementById("roundLabel");
+    const scoreEl = document.getElementById("score");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    const tabs = document.querySelectorAll(".tab");
+    const sections = document.querySelectorAll(".section");
+
+    // --- Quiz-logikk ---
+    function shuffleArray(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function loadQuestion() {
+      const q = questions[currentIndex];
+      answered = false;
+      feedbackEl.textContent = "";
+      nextBtn.disabled = true;
+
+      imgEl.src = q.image;
+      worldLabel.textContent = q.world;
+      roundEl.textContent = (currentIndex + 1).toString();
+      roundLabel.textContent = (currentIndex + 1).toString();
+
+      const progressPercent = ((currentIndex) / questions.length) * 100;
+      progressBar.style.width = progressPercent + "%";
+
+      optionsContainer.innerHTML = "";
+      const shuffled = shuffleArray(q.options);
+      shuffled.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleAnswer(btn, opt, q.correct));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(btn, chosen, correct) {
+      if (answered) return;
+      answered = true;
+
+      const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+      optionButtons.forEach(b => b.disabled = true);
+
+      if (chosen === correct) {
+        btn.classList.add("correct");
+        feedbackEl.textContent = "Riktig! Du gjenkjente kartet.";
+        feedbackEl.className = "feedback good";
+        score += 100;
+        scoreEl.textContent = score.toString();
+      } else {
+        btn.classList.add("wrong");
+        feedbackEl.textContent = "Feil. Riktig svar: " + correct + ".";
+        feedbackEl.className = "feedback bad";
+        optionButtons.forEach(b => {
+          if (b.textContent === correct) {
+            b.classList.add("correct");
+          }
+        });
+      }
+
+      nextBtn.disabled = false;
+      const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+      progressBar.style.width = progressPercent + "%";
+
+      if (currentIndex === questions.length - 1) {
+        nextBtn.textContent = "Spill på nytt";
+      } else {
+        nextBtn.textContent = "Neste runde";
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex === questions.length - 1) {
+        // restart
+        currentIndex = 0;
+        score = 0;
+        scoreEl.textContent = "0";
+        nextBtn.textContent = "Neste runde";
+      } else {
+        currentIndex++;
+      }
+      loadQuestion();
+    });
+
+    // --- Tabs ---
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        tabs.forEach(t => t.classList.remove("active"));
+        sections.forEach(sec => sec.classList.remove("active"));
+
+        tab.classList.add("active");
+        document.getElementById("section-" + target).classList.add("active");
+      });
+    });
+
+    // Init
+    loadQuestion();
+  </script>
+</body>
+</html>
